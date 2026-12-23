@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "calculadora-renda-fixa"
+version = "0.1.0"
+description = "Brazilian fixed income toolkit: business-day calendar, Tesouro Direto pricing (ANBIMA conventions), CDB/LCI/LCA comparison"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Kauan Victor Marques" }]
+requires-python = ">=3.10"
+dependencies = ["typer>=0.12", "pandas>=2.0"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.35"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5", "streamlit>=1.35"]
+
+[project.scripts]
+rendafixa = "rendafixa.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+# typer declares CLI options as default arguments by design
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
