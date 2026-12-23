@@ -13,8 +13,8 @@ CDI/Selic projection — exposed as a library, a CLI and a Streamlit page.
 
 ## Objective / skill demonstrated
 
-This project turns the content of the **ANBIMA financial-markets certification**
-(fixed income, government bonds, taxation of investments) into tested code:
+This project turns **financial-markets course topics** (fixed income, government bonds,
+taxation of investments) into tested code, following ANBIMA's published conventions:
 
 | Résumé item | Where it shows up |
 |---|---|
