@@ -20,7 +20,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from .arredondamento import round_half_up, truncate
+from .arredondamento import round_half_up, truncate, truncate_product
 from .calendario import BASE_DU, is_business_day
 
 RatePath = Sequence[tuple[date, float]]
@@ -98,4 +98,4 @@ def taxa_anual_equivalente(annual_index: float, pct: float) -> float:
 
 def projetar_saldo(principal: float, start: date, end: date, path: RatePath | float, pct: float = 1.0) -> float:
     """Gross balance at ``end`` (truncated at 2 decimals, R$ cents)."""
-    return truncate(principal * fator_acumulado(start, end, path, pct), 2)
+    return truncate_product(principal, fator_acumulado(start, end, path, pct), 2)

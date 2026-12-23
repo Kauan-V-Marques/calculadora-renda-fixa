@@ -31,7 +31,8 @@ weekdays (01/01, 03/03, 04/03, 18/04, 21/04, 01/05, 19/06, 20/11, 25/12), so
 Floats go through `repr` → `Decimal`, so `truncate(0.29, 2) == 0.29`.
 `PU = VNA × cotação / 100` is computed directly in `Decimal`, because the
 binary product `4000 × 99.9999 / 100` is `3999.99599999…` and a naive
-truncation would return `3999.995999` instead of `3999.996000`.
+truncation would return `3999.995999` instead of `3999.996000`. The same applies to
+cents: gross value, IOF and IR use `truncate_product`, which multiplies in `Decimal`.
 
 ## 3. Bonds (`titulos.py`)
 

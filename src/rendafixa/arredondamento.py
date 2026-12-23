@@ -20,6 +20,15 @@ def truncate(x: float, n: int) -> float:
     return float(Decimal(repr(x)).quantize(_q(n), rounding=ROUND_DOWN))
 
 
+def truncate_product(a: float, b: float, n: int) -> float:
+    """Truncate ``a * b`` to ``n`` decimal places, multiplying in exact decimal.
+
+    The binary product can land just below the true value (``3.0 * 0.15`` is
+    ``0.44999...``), and truncating it would lose one unit in the last place.
+    """
+    return float((Decimal(repr(a)) * Decimal(repr(b))).quantize(_q(n), rounding=ROUND_DOWN))
+
+
 def round_half_up(x: float, n: int) -> float:
     """Round ``x`` to ``n`` decimal places, ties away from zero."""
     return float(Decimal(repr(x)).quantize(_q(n), rounding=ROUND_HALF_UP))

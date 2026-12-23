@@ -28,7 +28,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from datetime import date
 
-from .arredondamento import truncate
+from .arredondamento import truncate, truncate_product
 from .calendario import business_days, calendar_days
 from .projecao import RatePath, fator_acumulado
 
@@ -108,11 +108,11 @@ def simulate(
     else:
         raise ValueError("give either pre_rate or (cdi and pct_cdi)")
 
-    gross_value = truncate(principal * factor, 2)
+    gross_value = truncate_product(principal, factor, 2)
     gross_income = round(gross_value - principal, 2)
     if product in TAXABLE:
-        iof = truncate(max(gross_income, 0) * iof_rate(dc), 2)
-        ir = truncate(max(gross_income - iof, 0) * ir_rate(dc), 2)
+        iof = truncate_product(max(gross_income, 0), iof_rate(dc), 2)
+        ir = truncate_product(max(round(gross_income - iof, 2), 0), ir_rate(dc), 2)
     else:
         iof = ir = 0.0
     net_income = round(gross_income - iof - ir, 2)

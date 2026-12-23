@@ -46,6 +46,14 @@ def test_short_pre_fixed_cdb_with_iof_hand_checked():
     assert s.net_income == 9.51
 
 
+def test_ir_does_not_lose_a_cent_to_binary_floats():
+    # 27,800 at 12% pre for 251 business days -> income 3,322.00; IR 17.5% = 581.35 exactly
+    # (the float product is 581.3499999... and used to be truncated to 581.34)
+    s = simulate("CDB", 27_800, date(2027, 1, 4), date(2028, 1, 3), pre_rate=0.12)
+    assert s.gross_income == 3322.0
+    assert s.ir == 581.35
+
+
 def test_cdb_vs_lci_one_year():
     # Constant CDI 12%: TD = 1.12**(1/252) - 1 = 0.00044982 (8 dp)
     # CDB 110%: factor = (1 + 0.00044982*1.10) ** 251 ; IR 17.5% (364 days > 360)

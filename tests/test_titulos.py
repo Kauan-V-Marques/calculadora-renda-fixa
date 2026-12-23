@@ -7,7 +7,7 @@ from datetime import date
 
 import pytest
 
-from rendafixa.arredondamento import round_half_up, truncate
+from rendafixa.arredondamento import round_half_up, truncate, truncate_product
 from rendafixa.calendario import business_days
 from rendafixa.titulos import (
     LFT,
@@ -32,6 +32,13 @@ def test_truncate_vs_round():
     assert round_half_up(1.23455, 4) == 1.2346
     assert truncate(0.29, 2) == 0.29  # no binary-float surprise
     assert truncate(-1.239, 2) == -1.23
+
+
+def test_truncate_product_is_exact_decimal():
+    # float: 3.0 * 0.15 = 0.44999999999999996 -> naive truncation gives 0.44
+    assert truncate_product(3.0, 0.15, 2) == 0.45
+    assert truncate_product(1000.0, 1.0002, 2) == 1000.2
+    assert truncate_product(12.26, 0.225, 2) == 2.75  # 2.7585 is still truncated
 
 
 def test_exponent_truncated_at_14_decimals():
