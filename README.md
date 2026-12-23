@@ -21,7 +21,7 @@ taxation of investments) into tested code, following ANBIMA's published conventi
 | Fixed income (ANBIMA) | `titulos.py` (PU, cotação, VNA, coupons), `docs/metodologia.md` |
 | Funds/investments taxation | `investimentos.py` (IR regressive table, IOF) |
 | Python / pandas | library + Streamlit tables |
-| Software quality | 84 pytest tests with hand-worked examples, 99% coverage, ruff, CI |
+| Software quality | 93 pytest tests with hand-worked examples, 99% coverage, ruff, CI |
 
 ## Architecture
 
@@ -146,7 +146,7 @@ ruff check . && ruff format --check .
 pytest --cov=rendafixa --cov-report=term-missing
 ```
 
-84 tests, 99% line coverage. Test cases write the arithmetic in comments
+93 tests, 99% line coverage. Test cases write the arithmetic in comments
 (e.g. `1000 / 1.12² = 797.1938775… → 797.193877`), check calendar counts
 against a brute-force count, round-trip price ↔ yield, compare DV01 with
 `D_mod × P × 1bp`, and run the Streamlit page headless with

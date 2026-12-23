@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date
+from functools import wraps
 
 import typer
 
@@ -12,20 +14,49 @@ from .titulos import BONDS, make_bond
 app = typer.Typer(help="Brazilian fixed income toolkit (rates are inputs - no market data).", no_args_is_help=True)
 
 
+def _usage_errors(command: Callable[..., None]) -> Callable[..., None]:
+    """Show invalid input (``ValueError``) as a one-line usage error instead of a traceback."""
+
+    @wraps(command)
+    def wrapper(*args, **kwargs) -> None:
+        try:
+            command(*args, **kwargs)
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
+
+    return wrapper
+
+
 def _d(s: str) -> date:
-    return date.fromisoformat(s)
+    try:
+        return date.fromisoformat(s)
+    except ValueError:
+        raise ValueError(f"invalid date {s!r}, expected YYYY-MM-DD") from None
+
+
+def _offer(text: str) -> dict:
+    """``"CDB:1.10"`` (share of the CDI) or ``"CDB:pre:0.125"`` (fixed rate) -> offer."""
+    match text.split(":"):
+        case [product, kind, rate] if kind.lower() == "pre":
+            return {"product": product, "pre_rate": float(rate)}
+        case [product, pct]:
+            return {"product": product, "pct_cdi": float(pct)}
+    raise ValueError(f"invalid offer {text!r}, expected PRODUTO:pct_cdi or PRODUTO:pre:taxa")
 
 
 def _parse_path(text: str) -> list[tuple[date, float]]:
     """``"2027-01-04:0.15,2027-03-18:0.1425"`` -> rate path."""
     out = []
     for item in text.split(","):
-        d, r = item.split(":")
+        d, sep, r = item.partition(":")
+        if not sep:
+            raise ValueError(f"invalid rate path step {item!r}, expected YYYY-MM-DD:rate")
         out.append((_d(d.strip()), float(r)))
     return out
 
 
 @app.command("dias-uteis")
+@_usage_errors
 def dias_uteis(inicio: str, fim: str) -> None:
     """Business days in [INICIO, FIM) and du/252."""
     du = calendario.business_days(_d(inicio), _d(fim))
@@ -41,6 +72,7 @@ def feriados(ano: int) -> None:
 
 
 @app.command()
+@_usage_errors
 def preco(
     titulo: str = typer.Argument(..., help=f"one of {', '.join(BONDS)}"),
     vencimento: str = typer.Option(..., help="maturity date (YYYY-MM-DD)"),
@@ -65,6 +97,7 @@ def preco(
 
 
 @app.command()
+@_usage_errors
 def taxa(
     titulo: str = typer.Argument(..., help=f"one of {', '.join(BONDS)}"),
     vencimento: str = typer.Option(...),
@@ -79,6 +112,7 @@ def taxa(
 
 
 @app.command()
+@_usage_errors
 def comparar(
     valor: float = typer.Option(...),
     inicio: str = typer.Option(...),
@@ -87,13 +121,7 @@ def comparar(
     oferta: list[str] = typer.Option(..., help="PRODUTO:pct_cdi or PRODUTO:pre:taxa, e.g. CDB:1.10, LCI:0.92"),
 ) -> None:
     """Compare CDB / LCI / LCA offers net of IR and IOF."""
-    offers = []
-    for o in oferta:
-        parts = o.split(":")
-        if len(parts) == 3 and parts[1].lower() == "pre":
-            offers.append({"product": parts[0], "pre_rate": float(parts[2])})
-        else:
-            offers.append({"product": parts[0], "pct_cdi": float(parts[1])})
+    offers = [_offer(o) for o in oferta]
     sims = investimentos.compare(offers, valor, _d(inicio), _d(fim), cdi)
     typer.echo(f"{'oferta':16} {'bruto':>12} {'IOF':>8} {'IR':>10} {'líquido':>12} {'tx líq a.a.':>12}")
     for s in sims:
@@ -104,6 +132,7 @@ def comparar(
 
 
 @app.command()
+@_usage_errors
 def projetar(
     valor: float = typer.Option(...),
     inicio: str = typer.Option(...),

@@ -97,6 +97,8 @@ def simulate(
     product = product.upper()
     if product not in TAXABLE | EXEMPT:
         raise ValueError(f"unknown product {product!r}")
+    if principal <= 0:
+        raise ValueError("principal must be positive")
     dc = calendar_days(start, end)
     du = business_days(start, end)
     if dc <= 0:

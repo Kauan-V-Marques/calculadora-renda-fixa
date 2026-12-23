@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from rendafixa.cli import app
@@ -63,6 +64,28 @@ def test_cli_projetar_path():
 def test_cli_projetar_requires_rate():
     r = runner.invoke(app, ["projetar", "--valor", "1000", "--inicio", "2027-01-04", "--fim", "2027-01-08"])
     assert r.exit_code != 0
+
+
+PERIOD = ["--inicio", "2027-01-04", "--fim", "2028-01-03"]
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["dias-uteis", "2027-13-01", "2027-12-01"],
+        ["preco", "XYZ", "--vencimento", "2029-01-01", "--taxa", "0.13", "--liquidacao", "2027-01-04"],
+        ["preco", "LFT", "--vencimento", "2029-03-01", "--taxa", "0.001", "--liquidacao", "2027-01-04"],
+        ["taxa", "LTN", "--vencimento", "2029-01-01", "--pu", "1000000", "--liquidacao", "2027-01-04"],
+        ["comparar", "--valor", "1000", *PERIOD, "--cdi", "0.12", "--oferta", "CDB"],
+        ["comparar", "--valor", "0", *PERIOD, "--cdi", "0.12", "--oferta", "CDB:1.10"],
+        ["projetar", "--valor", "1000", *PERIOD, "--caminho", "2027-01-04"],
+    ],
+    ids=["date", "bond", "missing-vna", "price", "offer", "principal", "path"],
+)
+def test_cli_reports_invalid_input_without_traceback(args):
+    r = runner.invoke(app, args)
+    assert r.exit_code == 2, r.output
+    assert isinstance(r.exception, SystemExit)
 
 
 def test_streamlit_page_runs_headless():

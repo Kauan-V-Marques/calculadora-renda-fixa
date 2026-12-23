@@ -273,6 +273,8 @@ BONDS = {"LTN": LTN, "NTN-F": NTNF, "LFT": LFT, "NTN-B": NTNB, "NTN-B-P": NTNBPr
 
 def make_bond(kind: str, maturity: date, vna: float | None = None) -> Bond:
     """Factory used by the CLI and the Streamlit page."""
+    if kind not in BONDS:
+        raise ValueError(f"unknown bond {kind!r}, expected one of {', '.join(BONDS)}")
     cls = BONDS[kind]
     if issubclass(cls, _VNABond):
         if vna is None:

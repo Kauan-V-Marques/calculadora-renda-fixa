@@ -50,7 +50,7 @@ with tab_titulos:
 
 with tab_cdb:
     c1, c2, c3, c4 = st.columns(4)
-    principal = c1.number_input("Valor aplicado (R$)", value=10_000.0, step=100.0)
+    principal = c1.number_input("Valor aplicado (R$)", min_value=0.01, value=10_000.0, step=100.0)
     start = c2.date_input("Início", value=date(2027, 1, 4), key="cdb_start")
     end = c3.date_input("Resgate", value=date(2028, 1, 3), key="cdb_end")
     cdi_pct = c4.number_input("CDI assumido (% a.a.)", value=12.0, step=0.05, key="cdb_cdi")
